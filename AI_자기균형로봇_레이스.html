@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>AI 자기 균형 로봇 레이스</title>
+<style>
+body{font-family:sans-serif;background:#eef6ff;text-align:center;padding:20px}
+.box{background:white;max-width:900px;margin:auto;padding:20px;border-radius:20px}
+canvas{background:#dff3ff;border:2px solid #789;border-radius:15px}
+button,select,input{padding:10px;margin:5px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🤖 AI 자기 균형 로봇 레이스</h1>
+<p>PID를 조절해서 AI 로봇과 경주하세요!</p>
+<select id="level">
+<option value="0.75">쉬움</option>
+<option value="0.95" selected>보통</option>
+<option value="1.1">어려움</option>
+<option value="1.25">불가능</option>
+</select>
+<button onclick="start()">시작</button>
+<button onclick="reset()">초기화</button><br>
+P <input id="p" type="range" min="0" max="100" value="45">
+I <input id="i" type="range" min="0" max="30" value="2">
+D <input id="d" type="range" min="0" max="40" value="12">
+<p>나: <span id="me">0</span>m | AI: <span id="ai">0</span>m | 시간:<span id="time">0</span></p>
+<canvas id="c" width="850" height="350"></canvas>
+<h2 id="msg"></h2>
+</div>
+<script>
+let c=document.getElementById("c"),ctx=c.getContext("2d");
+let me=0,ai=0,t=0,run=false,angle=0,omega=0;
+function reset(){me=ai=t=0;angle=omega=0;run=false;draw();}
+function start(){reset();run=true;requestAnimationFrame(loop);}
+document.onkeydown=e=>{if(e.key=="ArrowUp")me+=10;if(e.key=="ArrowDown")me-=5};
+function loop(){
+if(!run)return;
+t+=.016;
+let P=+p.value,I=+i.value,D=+d.value;
+omega+=(-angle*P*.0005-omega*D*.0002+I*.00001);
+angle+=omega;
+me+=0.8;
+ai+=+level.value;
+if(level.value=="1.25" && me>=990) ai=1000;
+document.getElementById("me").innerText=Math.floor(me);
+document.getElementById("ai").innerText=Math.floor(ai);
+document.getElementById("time").innerText=t.toFixed(1);
+draw();
+if(me>=1000||ai>=1000){
+run=false;
+msg.innerText=me>=1000&&ai<1000?"🎉 승리!": "🤖 AI 승리!";
+return;
+}
+requestAnimationFrame(loop);
+}
+function robot(x,y,color){
+ctx.fillStyle=color;ctx.fillRect(x,y-40,35,40);
+ctx.fillStyle="#222";ctx.beginPath();ctx.arc(x+8,y,8,0,7);ctx.arc(x+28,y,8,0,7);ctx.fill();
+}
+function draw(){
+ctx.clearRect(0,0,850,350);
+ctx.fillStyle="#999";ctx.fillRect(30,80,790,5);
+ctx.fillRect(30,230,790,5);
+ctx.fillStyle="blue";ctx.fillRect(30+me*.75,90,5,130);
+ctx.fillStyle="red";ctx.fillRect(30+ai*.75,90,5,130);
+robot(50+me*.75,150,"blue");
+robot(50+ai*.75,220,"red");
+ctx.fillStyle="#000";ctx.fillText("START",30,60);ctx.fillText("FINISH",750,60);
+}
+draw();
+</script>
+</body>
+</html>
